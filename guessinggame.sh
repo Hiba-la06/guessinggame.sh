@@ -1,19 +1,33 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-count=$(ls -1 | wc -l)
+# Count regular files directly inside the current directory.
+count_files() {
+    find . -maxdepth 1 -type f | wc -l | tr -d ' '
+}
 
-guess=-1
+correct_count=$(count_files)
 
-while [ "$guess" -ne "$count" ]
+echo "Welcome to the Guessing Game!"
+echo "How many files are in the current directory?"
+
+while true
 do
-    echo "Guess the number of files:"
-    read guess
+    read -r -p "Enter your guess: " guess
 
-    if [ "$guess" -lt "$count" ]; then
-        echo "Too low!"
-    elif [ "$guess" -gt "$count" ]; then
-        echo "Too high!"
+    if [[ ! "$guess" =~ ^[0-9]+$ ]]
+    then
+        echo "Please enter a non-negative integer."
+        continue
+    fi
+
+    if [[ "$guess" -lt "$correct_count" ]]
+    then
+        echo "Your guess is too low. Try again."
+    elif [[ "$guess" -gt "$correct_count" ]]
+    then
+        echo "Your guess is too high. Try again."
     else
-        echo "Congratulations! Correct guess!"
+        echo "Congratulations! $guess is the correct number of files."
+        break
     fi
 done
